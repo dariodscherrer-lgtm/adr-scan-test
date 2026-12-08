@@ -85,9 +85,13 @@
   <div id="reader"></div>
   <div class="bot">
     <div class="msg" id="scanMsg"></div>
-    <label class="photo"><svg class="i"><use href="#i-camera"/></svg> <span data-i18n="photo">Foto vom Code machen</span>
-      <input type="file" accept="image/*" capture="environment" style="display:none" onchange="scanPhoto(this)">
-    </label>
+    <div class="scanbtns">
+      <button class="photo ocr" onclick="ocrLive()"><svg class="i"><use href="#i-doc"/></svg> <span data-i18n="ocrBtn">Namen lesen</span></button>
+      <label class="photo"><svg class="i"><use href="#i-camera"/></svg> <span data-i18n="photo">Foto vom Code machen</span>
+        <input type="file" accept="image/*" capture="environment" style="display:none" onchange="scanPhoto(this)">
+      </label>
+      <input id="ocrFile" type="file" accept="image/*" capture="environment" style="display:none" onchange="ocrPhoto(this)">
+    </div>
   </div>
 </div>
 
@@ -192,6 +196,7 @@
 <script src="config.js"></script>
 <script src="supabase.js"></script>
 <script src="app.js"></script>
+<script src="ocr.js"></script>
 <script src="cloud.js"></script>
 <script src="desk.js"></script>
 <script src="billing.js"></script>

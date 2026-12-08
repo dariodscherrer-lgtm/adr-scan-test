@@ -73,7 +73,14 @@ const I18N = {
 
   // Scanner
   scanTitle:  ['Code scannen', 'Scanner un code', 'Scansiona codice', 'Scan code'],
-  scanHint:   ['QR-Etikett oder Strichcode in den Rahmen halten', 'Tenir l’étiquette QR ou le code-barres dans le cadre', 'Tenere l’etichetta QR o il codice a barre nella cornice', 'Hold the QR label or barcode inside the frame'],
+  scanHint:   ['QR-Etikett oder Strichcode in den Rahmen halten – oder «Namen lesen» tippen', 'Tenir l’étiquette QR ou le code-barres dans le cadre – ou toucher « Lire le nom »', 'Tenere l’etichetta QR o il codice a barre nella cornice – o toccare «Leggi il nome»', 'Hold the QR label or barcode inside the frame – or tap “Read name”'],
+  ocrBtn:     ['Namen lesen', 'Lire le nom', 'Leggi il nome', 'Read name'],
+  ocrBusy:    ['<b>Lese Text …</b><br>Beim ersten Mal kann es ein paar Sekunden dauern.', '<b>Lecture du texte …</b><br>La première fois, cela peut prendre quelques secondes.', '<b>Lettura del testo …</b><br>La prima volta può richiedere alcuni secondi.', '<b>Reading text …</b><br>The first time can take a few seconds.'],
+  ocrNone:    ['<b>Kein bekanntes Produkt erkannt.</b> Produktnamen gross und scharf ins Bild halten oder suchen.', '<b>Aucun produit connu reconnu.</b> Cadrer le nom du produit en grand et net, ou rechercher.', '<b>Nessun prodotto noto riconosciuto.</b> Inquadrare il nome grande e nitido, o cercare.', '<b>No known product found.</b> Hold the product name large and sharp in view, or search.'],
+  ocrNA:      ['<b>Texterkennung nicht verfügbar.</b> Internetverbindung prüfen.', '<b>Reconnaissance de texte indisponible.</b> Vérifier la connexion Internet.', '<b>Riconoscimento testo non disponibile.</b> Verificare la connessione Internet.', '<b>Text recognition unavailable.</b> Check the internet connection.'],
+  ocrFound:   ['Auf der Verpackung erkannt', 'Reconnu sur l’emballage', 'Riconosciuto sull’imballaggio', 'Found on the packaging'],
+  ocrPick:    ['Welches Produkt ist es?', 'Quel produit est-ce ?', 'Quale prodotto è?', 'Which product is it?'],
+  ocrRead:    ['Gelesen', 'Lu', 'Letto', 'Read'],
   photo:      ['Foto vom Code machen', 'Photographier le code', 'Fotografa il codice', 'Take a photo of the code'],
   camStart:   ['Kamera wird gestartet …', 'Démarrage de la caméra …', 'Avvio della fotocamera …', 'Starting camera …'],
   camNA:      ['<b>Kamera nicht verfügbar.</b><br>Kamerazugriff erlauben oder «Foto vom Code machen» benutzen.', '<b>Caméra indisponible.</b><br>Autoriser l’accès à la caméra ou utiliser « Photographier le code ».', '<b>Fotocamera non disponibile.</b><br>Consenti l’accesso alla fotocamera o usa «Fotografa il codice».', '<b>Camera not available.</b><br>Allow camera access or use “Take a photo of the code”.'],
