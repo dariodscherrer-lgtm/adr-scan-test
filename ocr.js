@@ -8,7 +8,7 @@ function loadOcr() {
   if (ocrLoading) return ocrLoading;
   ocrLoading = new Promise((res, rej) => {
     const s = document.createElement('script'); s.src = OCR_LIB; s.async = true;
-    s.onload = async () => { try { ocrWorker = await Tesseract.createWorker('deu'); res(ocrWorker); } catch (e) { rej(e); } };
+    s.onload = async () => { try { ocrWorker = await Tesseract.createWorker('deu'); await ocrWorker.setParameters({ tessedit_pageseg_mode: '11' }); res(ocrWorker); } catch (e) { rej(e); } };
     s.onerror = rej; document.head.appendChild(s);
   }).catch(e => { ocrLoading = null; throw e; });
   return ocrLoading;
