@@ -1,3 +1,4 @@
+html,body,button,a,input,label,select,textarea,.stepper{touch-action:manipulation}
 :root{
   --ink:#16171a; --ink2:#2a2c31; --muted:#6b6f78; --line:#e7e5e0; --bg:#f5f3ef; --card:#fff;
   --orange:#ff8a00; --orange2:#ffb347; --green:#12a150; --greenbg:#e3f6ea; --amber:#c27c00; --amberbg:#fff4d6; --red:#d93025; --redbg:#fde7e5;
