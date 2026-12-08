@@ -100,7 +100,7 @@ async function ocrRun(src, w, h, crop) {
   await closeScanner();
   const am = ocrAmountsFrom(text); ocrAmounts = am.length ? am : null;
   // Eindeutiger Treffer → direkt öffnen
-  if (hits.length === 1 || hits[0].score >= hits[1].score + 4) { openAdd(defaultOf(hits[0].f).id); return; }
+  if (hits.length === 1 || hits[0].score >= hits[1].score + 4) { openAdd(ocrItem(hits[0].f).id); return; }
   showOcrHits(hits, text);
 }
 async function ocrLive() {
@@ -119,6 +119,13 @@ async function ocrPhoto(inp) {
   scanBusy = true; await ocrRun(img, img.naturalWidth, img.naturalHeight, false); scanBusy = false;
   URL.revokeObjectURL(img.src);
 }
+// Passende Variante wählen, wenn die gelesene Menge zu einer Gebindegrösse passt (z. B. Propan 10,5 kg)
+function ocrItem(f) {
+  const am = ocrAmounts || [];
+  const hit = f.items.find(p => p.kg && am.some(a => a.u === perUnit(p) && Math.abs(a.v - p.kg) < 0.01));
+  return hit || defaultOf(f);
+}
+function ocrPickFam(key) { closeOv('searchOv'); setTimeout(() => openAdd(ocrItem(families[key]).id), 120); }
 function showOcrHits(hits, text) {
   learnCode = null;
   document.getElementById('searchTitle').textContent = t('ocrFound');
@@ -127,7 +134,7 @@ function showOcrHits(hits, text) {
   document.getElementById('q').value = '';
   document.getElementById('searchList').innerHTML = hits.map(({ f }) => {
     const p = defaultOf(f);
-    return `<button onclick="pickFam('${f.key}')">${p.bk === 4 ? `<span class="tag bk4">${t('free')}</span>` : `<span class="tag bk${p.bk}">${t('pBk')} ${p.bk}</span>`}<span class="t"><b>${esc(f.name)}</b><small>${p.bk === 4 ? t('freeSdb') : esc(adrText(p, LANG))}</small></span></button>`;
+    return `<button onclick="ocrPickFam('${f.key}')">${p.bk === 4 ? `<span class="tag bk4">${t('free')}</span>` : `<span class="tag bk${p.bk}">${t('pBk')} ${p.bk}</span>`}<span class="t"><b>${esc(f.name)}</b><small>${p.bk === 4 ? t('freeSdb') : esc(adrText(p, LANG))}</small></span></button>`;
   }).join('');
   openOv('searchOv');
 }
