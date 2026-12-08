@@ -392,3 +392,6 @@ body.desk .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items
 .paydone{width:72px;height:72px;border-radius:50%;background:var(--green);color:#fff;font-size:40px;display:grid;place-items:center;margin:10px auto}
 .billcard select{font:inherit;font-size:12px;padding:6px;border-radius:8px;border:1px solid var(--line)}
 body.desk .plans{grid-template-columns:repeat(2,1fr)}
+
+.autoper{display:flex;align-items:center;gap:6px;margin:6px 2px 0;font-size:13px;font-weight:600;color:var(--green)}
+.autoper .i{width:16px;height:16px}

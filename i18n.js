@@ -74,6 +74,8 @@ const I18N = {
   // Scanner
   scanTitle:  ['Code scannen', 'Scanner un code', 'Scansiona codice', 'Scan code'],
   scanHint:   ['QR-Etikett oder Strichcode in den Rahmen halten – oder «Namen lesen» tippen', 'Tenir l’étiquette QR ou le code-barres dans le cadre – ou toucher « Lire le nom »', 'Tenere l’etichetta QR o il codice a barre nella cornice – o toccare «Leggi il nome»', 'Hold the QR label or barcode inside the frame – or tap “Read name”'],
+  perOcr:     ['Menge vom Etikett gelesen – bitte kurz prüfen', 'Quantité lue sur l’étiquette – merci de vérifier', 'Quantità letta dall’etichetta – verificare', 'Amount read from the label – please check'],
+  perScan:    ['Menge vom Scan übernommen', 'Quantité reprise du scan', 'Quantità ripresa dalla scansione', 'Amount taken from the scan'],
   ocrBtn:     ['Namen lesen', 'Lire le nom', 'Leggi il nome', 'Read name'],
   ocrBusy:    ['<b>Lese Text …</b><br>Beim ersten Mal kann es ein paar Sekunden dauern.', '<b>Lecture du texte …</b><br>La première fois, cela peut prendre quelques secondes.', '<b>Lettura del testo …</b><br>La prima volta può richiedere alcuni secondi.', '<b>Reading text …</b><br>The first time can take a few seconds.'],
   ocrNone:    ['<b>Kein bekanntes Produkt erkannt.</b> Produktnamen gross und scharf ins Bild halten oder suchen.', '<b>Aucun produit connu reconnu.</b> Cadrer le nom du produit en grand et net, ou rechercher.', '<b>Nessun prodotto noto riconosciuto.</b> Inquadrare il nome grande e nitido, o cercare.', '<b>No known product found.</b> Hold the product name large and sharp in view, or search.'],

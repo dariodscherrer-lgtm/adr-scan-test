@@ -13,7 +13,7 @@ const gstore = {
 let SCOPE = 'demo';
 const store = { get:(k,d)=>gstore.get(SCOPE+'_'+k, d), set:(k,v)=>gstore.set(SCOPE+'_'+k, v) };
 let PRODUCTS = [], families = {};
-let positions = [], head = {}, learned = {}, lastPer = {}, settings = {};
+let positions = [], head = {}, learned = {}, lastPer = {}, codePer = {}, settings = {};
 // ADR-Beschreibung in der gewünschten Sprache, falls vorhanden (z.B. adr_fr), sonst Original
 const adrText = (p, lang) => p['adr_'+lang] || p.adr || '';
 const slug = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z0-9]+/g,'-').replace(/^-|-$/g,'');
@@ -32,7 +32,7 @@ function setProducts(list){
 function loadScope(scope, products, firm){
   SCOPE = scope;
   positions = store.get('positions', []); head = store.get('head', {});
-  learned = store.get('learned', {}); lastPer = store.get('lastPer', {});
+  learned = store.get('learned', {}); lastPer = store.get('lastPer', {}); codePer = store.get('codePer', {});
   const addr = (firm && firm.address) || '';
   settings = store.get('settings', null) || {abs:addr, emp:addr, bef:addr, plang:(firm && firm.paper_lang) || 'de'};
   if(!settings.plang) settings.plang = 'de';
@@ -177,14 +177,18 @@ async function onCode(text){
   text = String(text).trim();
   const pre = QR_PREFIXES.find(x=>text.startsWith(x));
   let famKey = pre ? text.slice(pre.length) : learned[text];
-  if(famKey && families[famKey]) openAdd(defaultOf(families[famKey]).id);
+  if(pre && famKey.includes('|')){ const [k, v] = famKey.split('|'); famKey = k; const n = parseFloat(String(v).replace(',','.')); if(n>0) scanPer = {v:n, src:'qr'}; }
+  if(famKey && families[famKey]){
+    if(!pre){ scanCode = text; if(codePer[text]) scanPer = {v:codePer[text], src:'code'}; }
+    openAdd(defaultOf(families[famKey]).id);
+  }
   else openSearch(text);
 }
 
 // ---------- Suche ----------
 let learnCode = null;
 function openSearch(code){
-  learnCode = (typeof code==='string') ? code : null;
+  learnCode = (typeof code==='string') ? code : null; ocrAmounts = null;
   document.getElementById('searchTitle').textContent = t(learnCode ? 'newCode' : 'searchTitle');
   document.getElementById('searchHint').innerHTML = learnCode ? t('newCodeHint',{x:esc(learnCode)}) : t('searchHint');
   document.getElementById('q').value=''; renderSearch(); openOv('searchOv');
@@ -198,16 +202,24 @@ function renderSearch(){
   }).join('') || `<div class="empty"><b>${t('notFound')}</b>${t('notFoundS')}</div>`;
 }
 function pickFam(key){
-  if(learnCode){ learned[learnCode] = key; store.set('learned', learned); if(window.onLearn) onLearn(learnCode, key); learnCode = null; }
+  if(learnCode){ learned[learnCode] = key; store.set('learned', learned); if(window.onLearn) onLearn(learnCode, key); scanCode = learnCode; learnCode = null; }
   closeOv('searchOv'); setTimeout(()=>openAdd(defaultOf(families[key]).id), 120);
 }
 
 // ---------- Menge erfassen ----------
 let draft = null;
+// Menge vom Scan: QR-Etikett «ADR:produkt|5», gelernter Strichcode oder vom Etikett gelesener Text
+let scanPer = null, scanCode = null, ocrAmounts = null;
+function scanPerFor(p){
+  if(ocrAmounts){ const u = perUnit(p); const hit = ocrAmounts.find(a=>a.u===u); if(hit) return {v:hit.v, src:'ocr'}; }
+  return scanPer;
+}
 function openAdd(pid, editIndex){
   const p = PRODUCTS[pid];
   const ex = editIndex!==undefined ? positions[editIndex] : null;
-  draft = {pid, n: ex ? ex.n : 1, per: ex ? ex.per : (lastPer[p.n] ?? (isManualL(p) ? null : (p.kg ?? null))), editIndex};
+  const sp = ex ? null : scanPerFor(p);
+  draft = {pid, n: ex ? ex.n : 1, per: ex ? ex.per : (sp ? sp.v : (lastPer[p.n] ?? (isManualL(p) ? null : (p.kg ?? null)))), editIndex, code: ex ? null : scanCode, auto: sp ? sp.src : null};
+  scanPer = null; scanCode = null; ocrAmounts = null;
   renderAdd(); openOv('addOv');
 }
 function editPos(i){ openAdd(positions[i].pid, i); }
@@ -233,6 +245,7 @@ function renderAdd(){
     </div>
     <span class="lbl">${t(unit==='L'?'litersPer':'kgPer',{x:esc(vp)})}</span>
     <div class="inp" id="perBox"><input id="perIn" type="text" inputmode="decimal" value="${draft.per??''}" placeholder="${t('perPh')}" oninput="draft.per=parseFloat(this.value.replace(',','.'))||null;upd()"><span>${unit}</span></div>
+    ${draft.auto ? `<div class="autoper">${ic('check')} ${t(draft.auto==='ocr'?'perOcr':'perScan')}</div>` : ''}
     ${chips.length?`<div class="chips">${chips.map(c=>`<button class="chip" onclick="setPer(${c})">${fmt(c)} ${unit}</button>`).join('')}</div>`:''}
     ${p.geb||p.geb2 ? `<div class="note">${t('usualPkg')} ${esc([p.geb,p.geb2].filter(Boolean).join(' · '))}</div>`:''}
     ${variants}
@@ -254,6 +267,7 @@ function saveDraft(){
   if(!draft.n || draft.n<1){ document.getElementById('nIn').focus(); return; }
   if(!draft.per){ document.getElementById('perBox').classList.add('miss'); document.getElementById('perIn').focus(); return; }
   lastPer[PRODUCTS[draft.pid].n] = draft.per; store.set('lastPer', lastPer);
+  if(draft.code){ codePer[draft.code] = draft.per; store.set('codePer', codePer); }   // Strichcode merkt sich seine Grösse
   const name = PRODUCTS[draft.pid].n;
   if(draft.editIndex!==undefined) positions[draft.editIndex] = {pid:draft.pid, name:name, n:draft.n, per:draft.per};
   else {

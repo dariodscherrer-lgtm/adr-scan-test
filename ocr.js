@@ -69,6 +69,20 @@ function ocrMatch(text) {
   return res.sort((a, b) => b.score - a.score).slice(0, 8);
 }
 
+// Mengen wie «5 L», «750 ml», «10,5 kg», «25kg» aus dem Text holen
+function ocrAmountsFrom(text) {
+  const out = [], re = /(\d{1,4}(?:[.,]\d{1,3})?)\s?(ml|cl|ltr|liter|litre|lt|l|kg|g)\b/gi;
+  let m;
+  while ((m = re.exec(String(text)))) {
+    let v = parseFloat(m[1].replace(',', '.')), u = m[2].toLowerCase(), unit;
+    if (u === 'ml') { v /= 1000; unit = 'L'; } else if (u === 'cl') { v /= 100; unit = 'L'; }
+    else if (u === 'g') { v /= 1000; unit = 'kg'; } else if (u === 'kg') unit = 'kg'; else unit = 'L';
+    v = Math.round(v * 1000) / 1000;
+    if (v > 0 && v <= 1000 && !out.some(a => a.u === unit && a.v === v)) out.push({ v, u: unit });
+  }
+  return out;
+}
+
 // ---------- Ablauf ----------
 async function ocrRun(src, w, h, crop) {
   setMsg(t('ocrBusy'));
@@ -84,6 +98,7 @@ async function ocrRun(src, w, h, crop) {
   if (!hits.length) { setMsg(t('ocrNone')); return; }
   try { navigator.vibrate && navigator.vibrate(60); } catch (e) {}
   await closeScanner();
+  const am = ocrAmountsFrom(text); ocrAmounts = am.length ? am : null;
   // Eindeutiger Treffer → direkt öffnen
   if (hits.length === 1 || hits[0].score >= hits[1].score + 4) { openAdd(defaultOf(hits[0].f).id); return; }
   showOcrHits(hits, text);
