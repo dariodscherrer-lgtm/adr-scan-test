@@ -373,3 +373,21 @@ body.desk .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items
 .dfbtns{display:flex;gap:6px}
 .dash .dfbtns .btn{width:auto;margin:0;padding:8px 14px;font-size:14px}
 .dpdf{border:0;background:var(--orange);color:var(--ink);font-weight:800;font-size:12px;padding:4px 8px;border-radius:8px;margin-left:6px;cursor:pointer}
+
+/* ---------- TESTVERSION ---------- */
+.testtag{background:#ff3b30;color:#fff;font-size:11px;font-weight:900;letter-spacing:.08em;padding:4px 8px;border-radius:8px;margin-right:6px}
+.testnote{background:#fff1dc;color:#9a5b00;border-radius:12px;padding:8px 12px;font-size:13px;font-weight:700;text-align:center;margin:10px 0}
+.testbig{background:#ff3b30;color:#fff;border-radius:16px;padding:14px;text-align:center;font-weight:900;font-size:20px;margin:12px 0}
+.testbig small{font-weight:600;font-size:13px;opacity:.9}
+.orline{text-align:center;color:var(--muted);font-size:13px;margin:4px 0 2px}
+.steps div{background:var(--bg);border-radius:12px;padding:10px 12px;margin-top:8px;font-size:14px}.steps b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--orange);margin-right:8px;font-size:12px}
+.planstate{font-size:14px;margin:6px 0 2px}
+.ptoggle{display:flex;gap:6px;background:var(--bg);border-radius:14px;padding:4px;margin:10px 0}.ptoggle button{flex:1;border:0;background:transparent;padding:10px;border-radius:10px;font:inherit;font-weight:700;font-size:13px}.ptoggle button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.plans{display:grid;gap:10px}.plan{border:2px solid var(--line);border-radius:18px;padding:14px}.plan.hl{border-color:var(--orange)}
+.plan .pn{font-weight:800;font-size:17px}.plan .pn span{background:var(--orange);font-size:11px;padding:2px 8px;border-radius:99px;margin-left:6px}
+.plan .pp{font-size:28px;font-weight:900;margin-top:4px}.plan .ps{color:var(--muted);font-size:13px}.plan ul{margin:8px 0 0;padding-left:18px;font-size:14px}
+.plan .btn{margin-top:10px}
+.paybox{background:var(--bg);border-radius:14px;padding:12px;font-size:14px;margin:10px 0}
+.paydone{width:72px;height:72px;border-radius:50%;background:var(--green);color:#fff;font-size:40px;display:grid;place-items:center;margin:10px auto}
+.billcard select{font:inherit;font-size:12px;padding:6px;border-radius:8px;border:1px solid var(--line)}
+body.desk .plans{grid-template-columns:repeat(2,1fr)}
