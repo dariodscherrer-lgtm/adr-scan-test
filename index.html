@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16171a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ADR Scan">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<title>ADR Scan – TEST</title>
+<meta name="description" content="Gefahrgut scannen, 1000-Punkte-Regel (ADR 1.1.3.6) automatisch berechnen und das Beförderungspapier als PDF erstellen – gratis im Browser, für Bau, Handwerk und Werkhof.">
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:type" content="website"><meta property="og:title" content="ADR Scan – Beförderungspapier für Gefahrgut in 30 Sekunden">
+<meta property="og:description" content="Scannen, Menge eingeben, PDF fertig. Die 1000-Punkte-Regel wird automatisch berechnet.">
+<meta property="og:url" content="https://adr-scan.ch/"><meta property="og:image" content="https://adr-scan.ch/icon-512.png"><meta property="og:locale" content="de_CH">
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<noscript><div style="padding:24px;font-family:sans-serif;max-width:700px;margin:auto"><h1>ADR Scan – Beförderungspapier für Gefahrgut</h1><p>Gefahrgut scannen, die 1000-Punkte-Regel (ADR 1.1.3.6) automatisch berechnen und das Beförderungspapier als PDF erstellen. Bitte JavaScript aktivieren, um die App zu nutzen.</p><p><a href="https://adr-scan.ch/produkte/" target="_blank">Alle Produkte mit UN-Nummer und Freimenge</a> · <a href="https://adr-scan.ch/1000-punkte-regel/" target="_blank">1000-Punkte-Regel mit Rechner</a></p></div></noscript>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10.5 8v8M14 8v8M17 8v8"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></symbol>
+  <symbol id="i-qr" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2"/></symbol>
+</svg>
+<script>const ic = (n,c='') => `<svg class="i ${c}"><use href="#i-${n}"/></svg>`;</script>
+
+<header class="appbar">
+  <div class="logo"><b>ADR</b></div>
+  <h1 id="appTitle">ADR Scan<small data-i18n="sub">Beförderungspapier</small><button class="locchip" id="locChip" onclick="openLocPicker()"></button></h1>
+  <span class="netbadge" id="netBadge"></span>
+  <button class="iconbtn" onclick="openMenu()" aria-label="Einstellungen"><svg class="i"><use href="#i-gear"/></svg></button>
+</header>
+
+<div class="firmbar" id="firmBar"></div>
+
+<main id="app">
+  <section class="hero" id="hero"></section>
+
+  <div class="sec"><h3 data-i18n="load">Ladung</h3><span class="cnt" id="cnt"></span></div>
+  <div class="card" id="positions"></div>
+
+  <div class="sec"><h3 data-i18n="transport">Transport</h3></div>
+  <div class="card">
+    <div class="row2">
+      <div class="field"><label data-i18n="vehicle">Fahrzeug</label><input id="fz" placeholder="SG 123456" oninput="saveHead()" autocomplete="off"></div>
+      <div class="field"><label data-i18n="date">Datum</label><input id="datum" type="date" oninput="saveHead()"></div>
+    </div>
+    <div class="field"><label data-i18n="place">Lade-/Entladeort</label><input id="ort" data-i18n-ph="placePh" placeholder="Baustelle, Ort" oninput="saveHead()" autocomplete="off"></div>
+    <div class="field"><label data-i18n="paperLang">Sprache Beförderungspapier</label><select id="plang" onchange="saveHead()"></select></div>
+  </div>
+
+  <button class="linkbtn" onclick="newTransport()"><svg class="i"><use href="#i-trash"/></svg> <span data-i18n="newTransport">Neuer Transport</span></button>
+</main>
+
+<nav class="dock">
+  <div class="in">
+    <button class="dockbtn" onclick="openSearch()"><svg class="i"><use href="#i-search"/></svg><span data-i18n="search">Suchen</span></button>
+    <button class="scanbtn" onclick="openScanner()"><svg class="i"><use href="#i-scan"/></svg><span data-i18n="scan">Scannen</span></button>
+    <button class="dockbtn" onclick="showPaper()"><svg class="i"><use href="#i-doc"/></svg><span data-i18n="paper">Papier</span></button>
+  </div>
+</nav>
+
+<!-- Scanner -->
+<div class="scan" id="scanOv">
+  <div class="top">
+    <button class="iconbtn" onclick="closeScanner()" aria-label="Schliessen"><svg class="i"><use href="#i-x"/></svg></button>
+    <h2 data-i18n="scanTitle">Code scannen</h2>
+  </div>
+  <div id="reader"></div>
+  <div class="bot">
+    <div class="msg" id="scanMsg"></div>
+    <label class="photo"><svg class="i"><use href="#i-camera"/></svg> <span data-i18n="photo">Foto vom Code machen</span>
+      <input type="file" accept="image/*" capture="environment" style="display:none" onchange="scanPhoto(this)">
+    </label>
+  </div>
+</div>
+
+<!-- Suche -->
+<div class="ov" id="searchOv"><div class="sheet">
+  <div class="grab"></div>
+  <h2 id="searchTitle">Produkt suchen</h2>
+  <div class="lead" id="searchHint"></div>
+  <div class="search"><svg class="i"><use href="#i-search"/></svg><input id="q" data-i18n-ph="searchPh" placeholder="z.B. Z71, Propan, 1120" oninput="renderSearch()" autocomplete="off"></div>
+  <div class="res" id="searchList"></div>
+</div></div>
+
+<!-- Menge -->
+<div class="ov" id="addOv"><div class="sheet" id="addSheet"></div></div>
+
+<!-- Dialog -->
+<div class="ov" id="dlgOv"><div class="sheet" id="dlgSheet"></div></div>
+
+<!-- Menü -->
+<div class="ov" id="menuOv"><div class="sheet menu">
+  <div class="grab"></div>
+  <h2 data-i18n="settings">Einstellungen</h2>
+  <div id="acctBox"></div>
+  <div class="mgrid">
+    <div class="mcol">
+      <div class="mcard">
+        <div class="mhd" data-i18n="mGeneral">Allgemein</div>
+        <span class="lbl" data-i18n="appLang">Sprache der App</span><div class="inp"><select id="sLang" class="sel"></select></div>
+        <span class="lbl" data-i18n="paperLangDef">Standard-Sprache Beförderungspapier</span><div class="inp"><select id="sPlang" class="sel"></select></div>
+      </div>
+      <div class="mcard">
+        <div class="mhd" data-i18n="mAddr">Adressen auf dem Papier</div>
+        <span class="lbl" data-i18n="sender">Absender</span><textarea id="sAbs" class="ta" rows="3"></textarea>
+        <span class="lbl" data-i18n="consignee">Empfänger</span><textarea id="sEmp" class="ta" rows="3"></textarea>
+        <span class="lbl" data-i18n="carrier">Beförderer</span><textarea id="sBef" class="ta" rows="3"></textarea>
+      </div>
+    </div>
+    <div class="mcol">
+      <div id="adminBox"></div>
+      <div class="mcard">
+        <div class="mhd" data-i18n="mTools">Werkzeuge</div>
+        <a class="rowbtn" href="https://adr-scan.ch/produkte/" target="_blank" style="text-decoration:none"><svg class="i"><use href="#i-search"/></svg><span class="t" data-i18n="mGuide">Produkt-Infos &amp; 1000-Punkte-Rechner</span></a>
+        <button class="rowbtn" onclick="showLabels()"><svg class="i"><use href="#i-qr"/></svg><span class="t" data-i18n="printLabels">QR-Etiketten drucken</span></button>
+        <details class="var"><summary id="learnSum"></summary>
+          <div class="note" data-i18n="copyNote"></div>
+          <textarea id="learnTxt" rows="4" style="width:100%;font-size:12px;margin-top:8px;border-radius:10px;border:1px solid var(--line);padding:8px"></textarea>
+          <button class="btn ghost" style="background:#fff" onclick="importLearned()" data-i18n="importBtn">Einfügen übernehmen</button>
+        </details>
+        <div class="note" id="masterNote"></div>
+      </div>
+    </div>
+  </div>
+  <div class="msave"><button class="btn pri" onclick="saveSettings()" data-i18n="save">Speichern</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Login / Einladung -->
+<div class="auth" id="authOv"><div class="authbox">
+  <div class="authlogo"><b>ADR</b></div>
+  <h1>ADR Scan</h1>
+  <div id="authBody"></div>
+</div></div>
+
+<!-- Allgemeines Blatt (Links, Archiv, Firmen) -->
+<div class="ov" id="infoOv"><div class="sheet" id="infoSheet"></div></div>
+
+<!-- Papier -->
+<div class="view" id="paperView">
+  <div class="bar">
+    <button class="iconbtn" onclick="hideView()" aria-label="Zurück"><svg class="i"><use href="#i-back"/></svg></button>
+    <h2 data-i18n="paperTitle">Beförderungspapier</h2>
+    <button class="iconbtn" onclick="doPrint('paper')" aria-label="Drucken"><svg class="i"><use href="#i-print"/></svg></button>
+    <button class="btn pri" id="pdfBtn" onclick="savePdf()"><svg class="i"><use href="#i-doc"/></svg> <span data-i18n="savePdf">PDF speichern</span></button>
+  </div>
+  <div class="pzoom" id="pzoom"><div class="pstage" id="pstage"><div class="sheetpaper"><div id="paper"></div></div></div></div>
+  <div class="zoombar">
+    <button onclick="zoomBy(1/1.25)" aria-label="Verkleinern"><svg class="i"><use href="#i-minus"/></svg></button>
+    <button class="zval" id="zval" onclick="zoomFit()">100%</button>
+    <button onclick="zoomBy(1.25)" aria-label="Vergrössern"><svg class="i"><use href="#i-plus"/></svg></button>
+  </div>
+</div>
+</div>
+
+<!-- Super-Admin-Übersicht -->
+<div class="view dash" id="dashView"><div id="dashBody"></div></div>
+
+<!-- Etiketten -->
+<div class="view labels" id="labelView">
+  <div class="bar">
+    <button class="iconbtn" onclick="hideView()"><svg class="i"><use href="#i-back"/></svg></button>
+    <h2 data-i18n="labels">QR-Etiketten</h2>
+    <button class="btn pri" onclick="doPrint('labels')"><svg class="i"><use href="#i-print"/></svg> <span data-i18n="print">Drucken</span></button>
+  </div>
+  <div class="grid" id="labelGrid"></div>
+</div>
+
+<script src="qrcode.js"></script>
+<script src="html5-qrcode.min.js"></script>
+<script src="demo.js"></script>
+<script src="i18n.js"></script>
+<script src="config.js"></script>
+<script src="supabase.js"></script>
+<script src="app.js"></script>
+<script src="cloud.js"></script>
+<script src="desk.js"></script>
+<script src="billing.js"></script>
+</body>
+</html>
