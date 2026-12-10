@@ -30,7 +30,9 @@ async function boot() {
   if (inv) { gstore.set('pendingInvite', inv); history.replaceState(null, '', location.pathname); }
   // Firmen-Zugang ohne Login nur über den speziellen Link (z.B. ?zugang=kibag). Normale Besucher sehen die allgemeine Seite.
   const zug = url.searchParams.get('zugang');
-  if (zug !== null) { gstore.set('openAccess', zug !== 'aus'); history.replaceState(null, '', location.pathname); }
+  // Der Link bleibt in der Adresse stehen: Wer die App so zum Home-Bildschirm hinzufügt, startet sie immer mit dem Firmen-Zugang
+  // (die installierte App hat auf dem iPhone einen eigenen Speicher und wüsste sonst nichts davon).
+  if (zug !== null) { gstore.set('openAccess', zug !== 'aus'); if (zug === 'aus') history.replaceState(null, '', location.pathname); }
   if (gstore.get('openAccess', null) === null && gstore.get('openData', null)) gstore.set('openAccess', true);   // Handys, die schon mit KIBAG arbeiten, bleiben dabei
   if (!inv && !gstore.get('pendingInvite', null) && gstore.get('useOwn', false) && gstore.get('ownList', []).length) { startOwn(); return; }   // eigene Liste auf diesem Handy
 

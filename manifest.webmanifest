@@ -1,7 +1,6 @@
 {
   "name": "ADR Scan TEST",
   "short_name": "ADR TEST",
-  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
