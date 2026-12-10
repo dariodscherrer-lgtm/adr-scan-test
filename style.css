@@ -174,6 +174,12 @@ details.var summary::-webkit-details-marker{display:none}
 .labels .lab svg{width:34mm;height:34mm}
 .labels .lab b{font-size:10.5pt;margin-top:6px;line-height:1.2}
 .labels .lab span{font-size:7.5pt;color:#444;margin-top:2px}
+.labels .lab b{overflow-wrap:anywhere}
+@media screen{
+  .labels .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .labels .lab{min-width:0}
+  .labels .lab svg{width:100%;max-width:34mm;height:auto;aspect-ratio:1}
+}
 
 @media print{
   body{background:#fff}
