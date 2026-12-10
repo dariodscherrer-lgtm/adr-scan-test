@@ -140,7 +140,7 @@ function saveHead(){ ['fz','ort','datum','plang'].forEach(k=>head[k]=document.ge
 function openOv(id){
   const o = document.getElementById(id); o.classList.add('open');
   const s = o.querySelector('.sheet');
-  if (s && !s.querySelector(':scope > .xclose')) {          // ✕ oben rechts in jedem Fenster
+  if (s && !s.querySelector(':scope > .xclose') && !o.classList.contains('page')) {          // ✕ oben rechts in jedem Fenster
     const b = document.createElement('button'); b.className = 'xclose'; b.setAttribute('aria-label', 'Schliessen');
     b.innerHTML = '<svg class="i"><use href="#i-x"/></svg>'; b.onclick = () => closeOv(id); s.prepend(b);
   }
@@ -423,7 +423,7 @@ document.querySelectorAll('.ov').forEach(o=>o.addEventListener('click', e=>{ if(
 (function swipeClose(){
   let s = null, y0 = 0, dy = 0, drag = false;
   document.addEventListener('touchstart', e => {
-    const sh = e.target.closest('.ov.open .sheet'); if (!sh || e.touches.length !== 1) { s = null; return; }
+    const sh = e.target.closest('.ov.open:not(.page) .sheet'); if (!sh || e.touches.length !== 1) { s = null; return; }
     s = sh; y0 = e.touches[0].clientY; dy = 0; drag = false;
   }, {passive:true});
   document.addEventListener('touchmove', e => {
