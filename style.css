@@ -395,3 +395,27 @@ body.desk .plans{grid-template-columns:repeat(2,1fr)}
 
 .autoper{display:flex;align-items:center;gap:6px;margin:6px 2px 0;font-size:13px;font-weight:600;color:var(--green)}
 .autoper .i{width:16px;height:16px}
+
+/* ⋮-Menü */
+.dotbtn{background:transparent!important;transition:background .15s}
+.dotbtn:hover,.dotbtn[aria-expanded="true"]{background:#2a2c31!important}
+.dotback{position:fixed;inset:0;z-index:60;display:none}
+.dotback.open{display:block}
+.dotmenu{position:fixed;z-index:61;top:calc(var(--safeT, 0px) + 62px);right:12px;width:min(300px,calc(100vw - 24px));max-height:calc(100vh - var(--safeT, 0px) - 80px);overflow:auto;
+  background:#fff;color:#16171a;border-radius:18px;padding:6px;box-shadow:0 18px 50px rgba(0,0,0,.28),0 2px 8px rgba(0,0,0,.12);
+  transform-origin:top right;transform:scale(.92) translateY(-6px);opacity:0;pointer-events:none;transition:transform .16s cubic-bezier(.2,.9,.3,1.2),opacity .12s}
+.dotmenu.open{transform:none;opacity:1;pointer-events:auto}
+.dmacct{display:flex;align-items:center;gap:12px;padding:12px 12px 10px}
+.dmacct b{display:block;font-size:15px;line-height:1.25}
+.dmacct small{display:block;color:#6b6f78;font-size:12.5px;margin-top:2px}
+.dmav{width:40px;height:40px;border-radius:12px;background:var(--orange);color:#16171a;display:grid;place-items:center;font-weight:800;font-size:14px;flex:none}
+.dmsep{height:1px;background:#ececef;margin:5px 8px}
+.dmi{width:100%;display:flex;align-items:center;gap:12px;padding:11px 12px;border:0;background:transparent;border-radius:12px;font:inherit;font-size:15px;font-weight:600;color:inherit;text-align:left;cursor:pointer}
+.dmi .i{width:20px;height:20px;flex:none;color:#4b4f58}
+.dmi span{display:flex;flex-direction:column;min-width:0}
+.dmi small{font-weight:500;color:#8a8e97;font-size:12px;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dmi:hover,.dmi:focus-visible{background:#f3f3f5;outline:none}
+.dmi:active{background:#ebebee}
+.dmi.danger,.dmi.danger .i{color:var(--red)}
+.dmfoot{padding:6px 12px 8px;font-size:11px;color:#a0a3aa}
+@media (prefers-reduced-motion:reduce){.dotmenu{transition:none}}

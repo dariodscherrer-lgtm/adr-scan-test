@@ -114,6 +114,13 @@ const I18N = {
   liters:     ['Liter', 'litres', 'litri', 'litres'],
 
   // Menü
+  dmThisPhone:  ['Nur auf diesem Handy', 'Uniquement sur ce téléphone', 'Solo su questo telefono', 'Only on this phone'],
+  dmArchive:    ['Archiv', 'Archives', 'Archivio', 'Archive'],
+  dmFirmAdmin:  ['Firma verwalten', 'Gérer l’entreprise', 'Gestisci azienda', 'Manage company'],
+  dmGuide:      ['Produkt-Infos', 'Infos produits', 'Info prodotti', 'Product info'],
+  dmShare:      ['App teilen', 'Partager l’app', 'Condividi app', 'Share app'],
+  dmShareText:  ['Beförderungspapier für Gefahrgut in einer Minute – mit ADR Scan', 'Document de transport en une minute – avec ADR Scan', 'Documento di trasporto in un minuto – con ADR Scan', 'Dangerous goods transport document in one minute – with ADR Scan'],
+  dmDash:       ['Übersicht', 'Vue d’ensemble', 'Panoramica', 'Overview'],
   settings:   ['Einstellungen', 'Réglages', 'Impostazioni', 'Settings'],
   appLang:    ['Sprache der App', 'Langue de l’app', 'Lingua dell’app', 'App language'],
   auto:       ['Automatisch (Handysprache)', 'Automatique (langue du téléphone)', 'Automatica (lingua del telefono)', 'Automatic (phone language)'],
