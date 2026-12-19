@@ -449,27 +449,132 @@ async function exportProducts() {
   XLSX.writeFile(wb, 'adr-scan-produktliste.xlsx');
 }
 // Excel-Datei lesen und prüfen → Liste der Produkte
+// ---------- Produktliste einlesen: versteht auch Firmen-Excel mit eigenen Spaltennamen, Titelzeilen und mehreren Blättern ----------
+const IMP_SYN = {
+  n: ['produkt', 'produktname', 'artikel', 'artikelbezeichnung', 'artikelname', 'bezeichnung', 'name', 'handelsname', 'material', 'materialbezeichnung', 'aktuellerproduktname'],
+  adr: ['adrbeschreibung', 'adrbezeichnung', 'beschreibunggemässadr', 'adrtext', 'eintragbeförderungspapier', 'beförderungspapiertext'],
+  bk: ['bk', 'beförderungskategorie', 'befkat', 'transportkategorie', 'kategorie'],
+  f: ['faktor', 'faktor1136', 'multiplikator', 'punktefaktor'],
+  basis: ['basis', 'basisliterkg', 'adrbasis', 'einheit', 'mengeneinheit', 'basiseinheit'],
+  d: ['dichte', 'dichtekgl', 'dichtegml', 'dichtekgdm3'],
+  kg: ['nettojegebinde', 'standardnettokggebinde', 'nettokggebinde', 'nettokg', 'nettoinhalt', 'nettoinhaltjegebinde', 'nettoinhaltjegebindekg', 'inhalt', 'füllmenge', 'gebindegrösse', 'nettomenge'],
+  vp: ['verpackung', 'standardverpackung', 'verpackungsart', 'artderversandstücke', 'gebindeart'],
+  frei: ['freigabe', 'freigabejabedingtnein', 'freigegeben', 'status'],
+  modus: ['mengenmodus', 'modus', 'eingabeart'],
+  max: ['maxjeverpackung', 'maximaljeverpackung', 'maxverpackung', 'maxprogebinde'],
+  regel: ['sonderregel', 'sonderregelcode', 'sondervorschrift'],
+  hinweis: ['hinweis', 'hinweissonderregel', 'bemerkung', 'bemerkungen', 'notiz', 'kommentar'],
+  geb: ['gebinde1', 'standardgebinde', 'gebinde'],
+  geb2: ['gebinde2', 'weiteregebinde'],
+  adr_fr: ['adrbeschreibungfr', 'descriptionadr'], adr_it: ['adrbeschreibungit', 'descrizioneadr'], adr_en: ['adrbeschreibungen', 'adrdescription'],
+  // Nur zum Zusammensetzen der ADR-Beschreibung, wenn keine fertige Spalte da ist
+  _un: ['unnummer', 'un', 'unnr', 'unno', 'unnumber'],
+  _ben: ['offiziellebenennung', 'benennung', 'versandbezeichnung', 'offiziellebenennungfürdenversand', 'unversandbezeichnung'],
+  _tech: ['technischebenennung', 'technischerName'.toLowerCase()],
+  _kl: ['klasse', 'klassegefahrzettel', 'gefahrklasse', 'adrklasse'],
+  _neben: ['nebengefahr', 'nebengefahren'],
+  _vg: ['vg', 'verpackungsgruppe'],
+  _tun: ['tunnel', 'tunnelcode', 'tunnelbeschränkungscode'],
+  _umw: ['umweltgefährdend', 'umweltgefahr', 'meeresschadstoff']
+};
+const impNorm = s => String(s ?? '').toLowerCase().replace(/\[.*?\]|\(.*?\)/g, ' ').replace(/[^a-z0-9äöüéèàç]/g, '');
+const IMP_MAP = {}; Object.entries(IMP_SYN).forEach(([k, arr]) => arr.forEach(s => { IMP_MAP[impNorm(s)] = k; }));
+if (typeof COLS !== 'undefined') COLS.forEach(([k, h]) => { IMP_MAP[impNorm(h)] = k; IMP_MAP[k] = k; });
+function impKey(h) {
+  const x = impNorm(h); if (!x) return null;
+  if (IMP_MAP[x]) return IMP_MAP[x];
+  if (/^faktor/.test(x)) return 'f';
+  if (/^dichte/.test(x)) return 'd';
+  if (/^adrbeschreibung/.test(x)) return 'adr';
+  if (/^freigabe/.test(x)) return 'frei';
+  if (/^(netto|standardnetto).*(gebinde|kg)/.test(x)) return 'kg';
+  return null;
+}
+const impNum = v => { if (typeof v === 'number') return v; const m = String(v ?? '').replace(/'/g, '').replace(',', '.').match(/-?\d+(\.\d+)?/); return m ? Number(m[0]) : NaN; };
+const FACTOR_BK = { 50: 1, 3: 2, 1: 3, 0: 4 };
+// Liefert { rows, skipped, sheet } – wählt automatisch das Blatt und die Kopfzeile mit den meisten erkannten Spalten
+function productsFromWorkbook(XLSX, wb) {
+  let best = null;
+  wb.SheetNames.forEach(name => {
+    const aoa = XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1, defval: '', raw: true });
+    for (let r = 0; r < Math.min(aoa.length, 25); r++) {
+      const keys = (aoa[r] || []).map(impKey);
+      const set = new Set(keys.filter(Boolean));
+      if (!set.has('n') || !(set.has('bk') || set.has('adr') || set.has('_un') || set.has('f'))) continue;
+      const data = aoa.slice(r + 1).filter(row => row[keys.indexOf('n')] !== '' && row[keys.indexOf('n')] != null).length;
+      const score = set.size * 10 + Math.min(data, 200);
+      if (!best || score > best.score) best = { score, name, r, keys, aoa };
+    }
+  });
+  if (!best) throw new Error(typeof t === 'function' ? t('impNoHead') : 'no header');
+  const rows = [], skipped = [];
+  for (let i = best.r + 1; i < best.aoa.length; i++) {
+    const row = best.aoa[i] || [], p = {}, x = {};
+    best.keys.forEach((k, c) => {
+      if (!k || (k in p) || (k in x)) return;                     // erste passende Spalte gewinnt
+      let v = row[c]; if (v === '' || v == null) return;
+      if (v instanceof Date) return;
+      if (k[0] === '_') { x[k] = String(v).trim(); return; }
+      if (['bk', 'f', 'd', 'kg', 'max'].includes(k)) { v = impNum(v); if (isNaN(v)) return; } else v = String(v).trim();
+      if (v === '' || v === '--' || v === '-') return;
+      p[k] = v;
+    });
+    if (!p.n) { if (Object.keys(p).length > 2) skipped.push({ r: i + 1, why: 'name' }); continue; }
+    if (/^(total|summe|gesamt)\b/i.test(p.n)) continue;
+    if (p.bk === undefined && p.f !== undefined && FACTOR_BK[p.f] !== undefined) p.bk = FACTOR_BK[p.f];
+    if (p.bk === undefined && /adr-?frei|nicht geregelt|kein gefahrgut|nicht gefährlich/i.test((p.adr || '') + ' ' + (x._kl || '') + ' ' + (x._ben || '') + ' ' + (p.hinweis || ''))) p.bk = 4;
+    if (!(Number.isInteger(p.bk) && p.bk >= 0 && p.bk <= 4)) { skipped.push({ r: i + 1, n: p.n, why: 'bk' }); continue; }
+    if (p.f === undefined && BK_FACTOR[p.bk] !== null) p.f = BK_FACTOR[p.bk];
+    // ADR-Beschreibung zusammensetzen, falls nur Einzelspalten vorhanden sind
+    if (!p.adr && x._un && /\d{4}/.test(x._un) && x._ben) {
+      const un = 'UN ' + x._un.match(/\d{4}/)[0];
+      let s = un + ' ' + x._ben.toUpperCase();
+      if (x._tech) s += ' (' + x._tech.toUpperCase() + ')';
+      if (x._kl) s += ', ' + x._kl + (x._neben ? ' (' + x._neben + ')' : '');
+      if (x._vg && !/^[-–]$/.test(x._vg)) s += ', VG ' + x._vg.replace(/^VG\s*/i, '');
+      if (x._tun) s += ', ' + (/^\(/.test(x._tun) ? x._tun : '(' + x._tun + ')');
+      if (x._umw && /^(ja|yes|x|true|1)/i.test(x._umw)) s += ', UMWELTGEFÄHRDEND';
+      p.adr = s;
+    }
+    if (!p.adr && p.bk === 4) p.adr = 'ADR-frei';
+    if (p.basis) p.basis = /^k/i.test(p.basis) ? 'kg' : 'Liter'; else p.basis = 'Liter';
+    p.frei = String(p.frei || 'JA').toUpperCase(); if (!['JA', 'BEDINGT', 'NEIN'].includes(p.frei)) p.frei = /bed/i.test(p.frei) ? 'BEDINGT' : /nein|no/i.test(p.frei) ? 'NEIN' : 'JA';
+    if (!p.modus) p.modus = p.basis === 'kg' ? 'Gewicht kg' : (p.d > 0 ? 'Auto kg→L' : 'Manuell Liter');
+    if (!p.vp) p.vp = 'Gebinde';
+    rows.push(p);
+  }
+  if (!rows.length) throw new Error(typeof t === 'function' ? t('impNoRows') : 'no rows');
+  return { rows, skipped, sheet: best.name };
+}
+
+// Datei → Arbeitsmappe (CSV mit ; oder , wird erkannt)
+function readProductsWorkbook(XLSX, buf, fname) {
+  const isCsv = /\.(csv|txt)$/i.test(fname || '');
+  if (isCsv) {
+    let txt = new TextDecoder('utf-8').decode(buf);
+    if (txt.includes('\uFFFD')) txt = new TextDecoder('windows-1252').decode(buf);
+    const first = txt.split(/\r?\n/)[0] || '';
+    const fs = (first.split(';').length >= first.split(',').length && first.includes(';')) ? ';' : (first.includes('\t') ? '\t' : ',');
+    return XLSX.read(txt.replace(/^\uFEFF/, ''), { type: 'string', FS: fs, raw: true });
+  }
+  return XLSX.read(buf, { type: 'array', cellDates: true });
+}
+
 async function parseProductsFile(f) {
   await loadXLSX();
-  const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' });
-  const raw = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
-  const byHead = {}; COLS.forEach(([k, h]) => { byHead[h.toLowerCase()] = k; byHead[k] = k; });
-  const out = [];
-  raw.forEach((r, i) => {
-    const p = {};
-    Object.keys(r).forEach(h => { const k = byHead[String(h).trim().toLowerCase()]; if (!k) return; let v = r[h]; if (v === '' || v === null) return;
-      if (NUM.includes(k)) { v = Number(String(v).replace(/'/g, '').replace(',', '.')); if (isNaN(v)) return; } else v = String(v).trim();
-      p[k] = v; });
-    if (!Object.keys(p).length) return;                       // leere Zeile
-    if (!p.n) throw new Error(t('rowErr', { r: i + 2, x: t('needName') }));
-    if (!(p.bk >= 0 && p.bk <= 4 && Number.isInteger(p.bk))) throw new Error(t('rowErr', { r: i + 2, x: t('needBk') }));
-    if (p.f === undefined && BK_FACTOR[p.bk] !== null) p.f = BK_FACTOR[p.bk];
-    if (!p.frei) p.frei = 'JA';
-    p.frei = p.frei.toUpperCase();
-    out.push(p);
-  });
-  if (!out.length) throw new Error('0');
+  const wb = readProductsWorkbook(XLSX, new Uint8Array(await f.arrayBuffer()), f.name);
+  const res = productsFromWorkbook(XLSX, wb);
+  const out = res.rows; out.sheet = wb.SheetNames.length > 1 ? res.sheet : ''; out.skipped = res.skipped;
   return out;
+}
+// Zusatzzeile für den Bestätigungs-Dialog: aus welchem Blatt, welche Zeilen übersprungen
+function importInfo(out) {
+  let s = '<br><small>' + (out.sheet ? t('impFrom', { s: esc(out.sheet) }) : '');
+  if (out.skipped && out.skipped.length) {
+    const ex = out.skipped.slice(0, 5).map(k => t('rowErr', { r: k.r, x: (k.n ? esc(k.n) + ' – ' : '') + t(k.why === 'bk' ? 'impNoBk' : 'needName') })).join('<br>');
+    s += '<br><b>' + t('impSkip', { x: out.skipped.length }) + '</b><br>' + ex + (out.skipped.length > 5 ? '<br>…' : '');
+  }
+  return s + '</small>';
 }
 function writeProductsXlsx(src, filename) {
   const rows = src.map(p => { const o = {}; COLS.forEach(([k, h]) => o[h] = p[k] ?? ''); return o; });
@@ -483,7 +588,7 @@ async function importProducts(inp) {
   const f = inp.files[0]; inp.value = ''; if (!f) return;
   try {
     const out = await parseProductsFile(f);
-    dialog(t('importQ'), t('importText', { x: out.length }), t('replace'), async () => {
+    dialog(t('importQ'), t('importText', { x: out.length }) + importInfo(out), t('replace'), async () => {
       const { data, error } = await sb.rpc('replace_products', { p_rows: out });
       if (error) { toast(errText(error).replace(/<[^>]+>/g, '')); return; }
       gstore.set('prod_' + firm().id, out); setProducts(out); store.set('positions', positions); render();
@@ -497,7 +602,7 @@ async function superImport(inp, fid, name) {
   const f = inp.files[0]; inp.value = ''; if (!f) return;
   try {
     const out = await parseProductsFile(f);
-    dialog(t('importQ'), `<b>${esc(name)}</b><br>` + t('importText', { x: out.length }), t('replace'), async () => {
+    dialog(t('importQ'), `<b>${esc(name)}</b><br>` + t('importText', { x: out.length }) + importInfo(out), t('replace'), async () => {
       const { data, error } = await sb.rpc('super_replace_products', { p_firm: fid, p_rows: out });
       if (error) { toast(errText(error).replace(/<[^>]+>/g, '')); return; }
       toast(t('imported', { x: data })); openFirms();
@@ -531,7 +636,7 @@ async function importOwn(inp) {
   const f = inp.files[0]; inp.value = ''; if (!f) return;
   try {
     const out = await parseProductsFile(f);
-    dialog(t('ownQ'), t('ownText', { x: out.length }), t('ownUseBtn'), () => {
+    dialog(t('ownQ'), t('ownText', { x: out.length }) + importInfo(out), t('ownUseBtn'), () => {
       gstore.set('ownList', out); startOwn(true); toast(t('imported', { x: out.length }));
     });
   } catch (e) { toast(t('importErr', { x: e.message })); }
