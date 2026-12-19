@@ -783,13 +783,36 @@ async function importLocs(inp, fid, fname) {
   const f = inp.files[0]; inp.value = ''; if (!f) return;
   try {
     await loadXLSX();
-    const wb = XLSX.read(await f.arrayBuffer(), { type: 'array' });
-    const raw = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
-    const rows = raw.map(r => {
-      const k = Object.keys(r), get = re => { const h = k.find(x => re.test(String(x).trim())); return h ? String(r[h]).trim() : ''; };
-      return { name: get(/^(standort|name|werk|site|sede)$/i), address: get(/^(adresse|address|absender|indirizzo)$/i).replace(/\s*\|\s*/g, '\n') };
-    }).filter(r => r.name);
-    if (!rows.length) throw new Error('0');
+    const wb = readProductsWorkbook(XLSX, new Uint8Array(await f.arrayBuffer()), f.name);
+    // Kopfzeile mit «Standort»/«Name» suchen – auf allen Blättern, auch unter Titelzeilen
+    const isName = h => /^(standort|standorte|name|werk|werkhof|site|sede|filiale|niederlassung)$/i.test(String(h).trim());
+    const isAddr = h => /^(adresse|address|absender|indirizzo|anschrift)$/i.test(String(h).trim());
+    let rows = [];
+    for (const sn of wb.SheetNames) {
+      const aoa = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, defval: '', raw: false });
+      for (let i = 0; i < Math.min(aoa.length, 25) && !rows.length; i++) {
+        const h = aoa[i] || [], ni = h.findIndex(isName), ai = h.findIndex(isAddr);
+        if (ni < 0 || (ai < 0 && h.filter(Boolean).length > 3)) continue;
+        rows = aoa.slice(i + 1).map(x => ({ name: String(x[ni] ?? '').trim(), address: ai < 0 ? '' : String(x[ai] ?? '').trim().replace(/\s*\|\s*/g, '\n') })).filter(x => x.name);
+      }
+      if (rows.length) break;
+    }
+    if (!rows.length) {
+      // Keine Standort-Liste – ist es vielleicht eine Produktliste? Dann anbieten, sie richtig zu übernehmen.
+      let prod = null; try { prod = productsFromWorkbook(XLSX, wb); } catch (e2) {}
+      if (prod) {
+        const out = prod.rows; out.sheet = wb.SheetNames.length > 1 ? prod.sheet : ''; out.skipped = prod.skipped;
+        dialog(t('importQ'), `<b>${esc(fname)}</b><br>${t('locIsProd')}<br>` + t('importText', { x: out.length }) + importInfo(out), t('replace'), async () => {
+          const own = MODE === 'firm' && firm() && firm().id === fid && !(CTX && CTX.is_super);
+          const { data, error } = own ? await sb.rpc('replace_products', { p_rows: out }) : await sb.rpc('super_replace_products', { p_firm: fid, p_rows: out });
+          if (error) { toast(errText(error).replace(/<[^>]+>/g, '')); return; }
+          if (MODE === 'firm' && firm() && firm().id === fid) { gstore.set('prod_' + fid, out); setProducts(out); render(); }
+          toast(t('imported', { x: data })); if (!own) openFirms();
+        });
+        return;
+      }
+      throw new Error(t('locNoHead'));
+    }
     dialog(t('locImport'), `<b>${esc(fname)}</b><br>${rows.length} ${t('locShort')}`, t('replace'), async () => {
       const { data, error } = await sb.rpc('replace_locations', { p_firm: fid, p_rows: rows });
       if (error) { toast(errText(error).replace(/<[^>]+>/g, '')); return; }
